@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: ./code/deployment/api  # Change context to the api directory
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./code/deployment/api:/app
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  app:
+    build:
+      context: ./code/deployment/app  # Change context to the app directory
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./code/deployment/app:/app
+    depends_on:
+      - api
+    environment:
+      - API_URL=http://api:8000
+    networks:
+      - app-network
+    restart: unless-stopped
+
+networks:
+  app-network:
+    driver: bridge
